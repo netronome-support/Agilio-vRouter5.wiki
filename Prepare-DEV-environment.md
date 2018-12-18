@@ -1,14 +1,18 @@
+The goal of this step is to build a set of containers on the ``R5.0`` branch of
+Tungsten Fabric, with https://review.opencontrail.org/47586/ applied.
+
+Create a ``~/patches`` directory and copy the ``fix-container-build.patch``
+file from the ``build/patches/`` path of the extracted package into it::
+
+    mkdir -p ~/patches
+    cp ~/netronome-agilio-vrouter-5.0-tp1/build/patches/* ~/patches
+
+
 ### 1. Install docker
-```
-For mac:          https://docs.docker.com/docker-for-mac/install/#download-docker-for-mac
-```
+
 For CentOS/RHEL/Fedora linux host:   
 ```
 yum install docker
-```
-For Ubuntu linux host:   
-```
-apt install docker.io 
 ```
 
 NOTE (only if you hit any issues): 
@@ -24,8 +28,13 @@ cd contrail-dev-env
 ```
 
 ### 3. Execute script to start 3 containers
+
+After changing to the ``~/contrail-dev-env/`` directory, execute the following
+commands::
 ```
-sudo ./startup.sh
+git checkout origin/R5.0 -b R5.0
+patch -p1 < ~/patches/fix-container-build.patch
+sudo ./startup.sh -t R5.0
 ```
 
 ##### docker ps -a should show these 3 containers #####
@@ -39,6 +48,14 @@ contrail-dev-env-registry  [Registry for contrail containers after they are buil
 
 ```
 docker attach contrail-developer-sandbox
+mkdir -p ~/patches
+curl 'https://review.opencontrail.org/changes/47586/revisions/69b7cfe2721ea6093d9c354094c1dcff7cd9c3bf/patch?download' | base64 -d > ~/patches/controller-fix_vnic_semantics.patch
+cd /root/contrail
+repo sync -j $(nproc) # to get the latest code checked out
+cd /root/contrail/controller
+git config --global user.email "your@email.com"
+git config --global user.name "Your Name"
+git am ~/patches/controller-fix_vnic_semantics.patch
 ```
 
 ### 5. Run scons, UT, make RPMS or make containers
@@ -46,19 +63,29 @@ docker attach contrail-developer-sandbox
 *Required* first steps in the container:
 
 ```
-cd /root/contrail
-repo sync -j $(nproc) # to get the latest code checked out
 cd /root/contrail-dev-env
 make setup
 make dep
+```
+
+At this point, the rest of the guide can be followed, for example to build the
+containers required for the deployment, execute::
+```
+cd /root/contrail-dev-env
+make setup
+make dep
+make rpm
+make containers
 ```
 
 Now you can run any commands using the source code sandbox, e.g.
 
 ```
 cd /root/contrail
-scons # ( or "scons test" etc)
+scons  # ( or "scons test" etc)
 ```
+
+
 
 Additional `make` targets provided by `contrail-dev-env/Makefile`:
 
