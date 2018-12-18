@@ -3,4 +3,4 @@ Welcome to the official Netronome Agilio-vRouter 5.x wiki
 ## Index 
 
 ### Deployment Guides
-[Agilio vRouter 5.1 Deployment Guide](https://github.com/netronome-support/vRouter4.1.x/wiki/Agilio-vRouter-4.1.1-Deployment-Guide%5BJuju%5D)
+[Prepare a Tungsten DEV environment](https://github.com/netronome-support/Agilio-vRouter5/wiki/Prepare-DEV-environment)
