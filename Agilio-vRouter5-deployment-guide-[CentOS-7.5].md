@@ -16,17 +16,9 @@ There are many different ways on how to create the infrastructure providing
 the control plane elements. In this example all control plane functions
 are provided as Virtual Machines hosted on KVM hosts
 
-- KVM 1:
+- KVM host(Can have multiple instances):
   OpenStack Controller 1
   Contrail Controller 1
-
-- KVM 2:
-  OpenStack Controller 2
-  Contrail Controller 2
-
-- KVM 3:
-  OpenStack Controller 3
-  Contrail Controller 3
 
 ## sample toplogy
 ### Layer 1
@@ -205,6 +197,10 @@ virsh net-autostart br1
 
 ### setup vm templates, vbmc and create ironic list (on all hosts hosting overcloud nodes)
 ```
+#setup vbmc
+yum install -y gcc python-devel libvirt-devel python-pip
+pip install virtualbmc
+
 num=0
 ipmi_user=ADMIN
 ipmi_password=ADMIN
@@ -212,8 +208,8 @@ libvirt_path=/var/lib/libvirt/images
 port_group=overcloud
 prov_switch=br0
 
-# Define roles and their count
-ROLES=compute:2,contrail-controller:1,control:1
+# Define VM roles and their count
+ROLES=contrail-controller:1,control:1
 
 /bin/rm ironic_list
 IFS=',' read -ra role_list <<< "${ROLES}"
@@ -253,18 +249,10 @@ There will be one ironic_list file per KVM host. The ironic_list files of all KV
 has to be combined on the overcloud.
 This is an example of a full list across three KVM hosts:
 ```
-52:54:00:e7:ca:9a compute-1-5b3s31 10.87.64.32 compute 16230
-52:54:00:30:6c:3f compute-2-5b3s31 10.87.64.32 compute 16231
-52:54:00:9a:0c:d5 contrail-controller-1-5b3s31 10.87.64.32 contrail-controller 16232
-52:54:00:cc:93:d4 control-1-5b3s31 10.87.64.32 control 16233
-52:54:00:28:10:d4 compute-1-5b3s30 10.87.64.31 compute 16230
-52:54:00:7f:36:e7 compute-2-5b3s30 10.87.64.31 compute 16231
-52:54:00:32:e5:3e contrail-controller-1-5b3s30 10.87.64.31 contrail-controller 16232
-52:54:00:d4:31:aa control-1-5b3s30 10.87.64.31 control 16233
-52:54:00:d1:d2:ab compute-1-5b3s32 10.87.64.33 compute 16230
-52:54:00:ad:a7:cc compute-2-5b3s32 10.87.64.33 compute 16231
-52:54:00:55:56:50 contrail-controller-1-5b3s32 10.87.64.33 contrail-controller 16232
-52:54:00:91:51:35 control-1-5b3s32 10.87.64.33 control 16233
+#MAC                      #NAME                      #IP           #PROFILE  #PORT
+52:54:00:c3:ad:72 control-1-compute4 172.26.1.146 control 16231
+0c:c4:7a:83:00:0c compute-1 172.26.2.141 compute 623
+0c:c4:7a:82:fd:a4 compute-2 172.26.2.142 compute 623
 ```
 
 This list will be needed on the undercloud VM later on.
