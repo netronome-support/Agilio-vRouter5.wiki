@@ -47,7 +47,7 @@ You can add private or custom clouds for the following provider types:
 ```
 $ juju add-cloud
 Cloud Types
-  maas
+  *maas
   manual
   openstack
   oracle
@@ -56,18 +56,13 @@ Cloud Types
 
 As an example for maas:
 ```
-juju add-cloud mymaas       #select cloud type: maas, enter the API endpoint url)
-juju add-credential mymaas  #add credentials
+juju add-cloud mymaas       #select cloud type: maas, enter the API endpoint url e.g. http://172.26.1.143:5240/MAAS/)
+
+maas-region apikey --username=admin > maas.admin.key
+juju add-credential mymaas  #add credentials(admin and maas.admin.key)
 ```
 
 [Using MAAS with Juju](https://docs.jujucharms.com/2.4/en/clouds-maas)
-
-As an example for amazon:
-```
-juju add-credential aws   #add credentials
-```
-
-[Using Amazon with Juju](https://docs.jujucharms.com/2.4/en/help-aws)
 
 3. Create controller:
 ```
