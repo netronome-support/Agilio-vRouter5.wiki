@@ -120,8 +120,12 @@ are provided as Virtual Machines hosted on KVM hosts
 - ge3
 -- tenant network is untagged and can be trunk
 
-## Control plane KVM host preparation (KVM 1-3)
+# Setup build environment
+https://github.com/Juniper/contrail-dev-env/blob/R5.0/README.md
+https://github.com/netronome-support/Agilio-vRouter5/wiki/Prepare-DEV-environment
 
+
+## Control plane KVM host preparation (KVM 1-3)
 ### on all KVM hosts
 
 The control plane KVM hosts will host the control plane VMs. Each KVM host
@@ -529,10 +533,16 @@ done
 openstack overcloud node introspect --all-manageable --provide
 ```
 
+```
+# monitor the progress of the introspection using below command from a different terminal
+[stack@undercloud-director ~]$ sudo journalctl -l -u openstack-ironic-inspector -u openstack-ironic-inspector-dnsmasq -u openstack-ironic-conductor -f
+```
+
 ## create the flavors
 ```
 for i in compute-dpdk \
 compute-sriov \
+compute \
 contrail-controller \
 contrail-analytics \
 contrail-database \
@@ -570,12 +580,9 @@ openstack overcloud container image prepare \
 
 tag=`grep "docker.io/tripleoqueens" docker_registry.yaml |tail -1 |awk -F":" '{print $3}'`
 
-openstack overcloud container image prepare \
-  --namespace docker.io/tripleoqueens \
-  --tag ${tag} \
-  --push-destination 192.168.24.1:8787 \
-  --output-env-file=~/overcloud_images.yaml \
-  --output-images-file=~/local_registry_images.yaml
+openstack overcloud container image prepare --namespace docker.io/tripleoqueens --push-destination 10.0.110.3:8787 --output-env-file docker_registry.yaml --tag current-tripleo --tag-from-label rdo_version --output-images-file overcloud_containers.yaml
+
+##^creates a template indicating from where images should be pulled(docker.io) and to where they should be pushed(10.0.110.3:8787)
 ```
 
 #### OSP13
@@ -592,9 +599,46 @@ openstack overcloud container image prepare \
 
 #### Upload openstack containers
 ```
-openstack overcloud container image upload --config-file ~/local_registry_images.yaml
+#openstack overcloud container image upload --config-file ~/local_registry_images.yaml
+
+# create_local_reg.sh
+#!/bin/bash
+
+if [ -z $1 ]; then echo specify registry file!; exit 1; fi
+
+inputfile=$1
+
+set -x
+remote=`grep imagename $inputfile | head -1 | cut -d '/' -f1 | cut -d" " -f3`
+local=10.0.110.3:8787
+
+for image in `grep imagename $inputfile | cut -d '/' -f 2-3`
+do
+docker pull $remote/$image
+docker tag $remote/$image $local/$image
+docker push $local/$image
+docker image rm $remote/$image
+done
+
 ```
 The last command takes a while.
+
+# Deploy
+Configure templates to match your env:
+The ``templates/nic-configs`` contains the network config for the various
+roles. Consult ``templates/environment.yaml`` for the detailed environment.
+
+To check the status of overcloud deployment
+```heat resource-list overcloud```
+
+To check the status of individual resource
+```heat resource-show overcloud <Resource>```
+
+To delete the existing overcloud stack and re-deploy
+```heat resource-show overcloud <Resource>```
+
+
+##################################################
 
 #### Optional: create Contrail container upload file for uploading Contrail containers to undercloud registry
 In case the Contrail containers must be stored in the undercloud registry
