@@ -157,6 +157,8 @@ systemctl start openvswitch
 
 #### Create virtual switches for the undercloud VM
 ```
+NIC1=eno2
+NIC2=ens1f0
 ovs-vsctl add-br br0
 ovs-vsctl add-br br1
 ovs-vsctl add-port br0 NIC1
@@ -366,7 +368,17 @@ yum install -y python-tripleoclient tmux
 su - stack
 cp /usr/share/instack-undercloud/undercloud.conf.sample ~/undercloud.conf
 openstack undercloud install
+
+## NOTE: If you face any issues while configuring the undercloud node, check "/home/stack/.instack/install-undercloud.log" ## file for the installation related logs
+
 source stackrc
+
+#check status
+systemctl list-units openstack-*
+
+yum install -y openstack-utils
+openstack-status
+
 ```
 
 ## forwarding
@@ -385,7 +397,7 @@ openstack subnet set `openstack subnet show ctlplane-subnet -c id -f value` --dn
 ## add an external api interface
 ```
 sudo ip link add name vlan720 link br-ctlplane type vlan id 720
-sudo ip addr add 10.2.0.254/24 dev vlan720
+sudo ip addr add 10.2.0.254/24 dev vlan720 #change IP to match external_api gateway
 sudo ip link set dev vlan720 up
 ```
 
@@ -398,10 +410,12 @@ cd images
 ### tripleo current
 
 ```
-curl -O https://images.rdoproject.org/queens/rdo_trunk/current-tripleo-rdo/ironic-python-agent.tar
-curl -O https://images.rdoproject.org/queens/rdo_trunk/current-tripleo-rdo/overcloud-full.tar
-tar xvf ironic-python-agent.tar
-tar xvf overcloud-full.tar
+!!Obtain below images from Netronome archive!!
+
+# curl -O https://images.rdoproject.org/queens/rdo_trunk/current-tripleo-rdo/ironic-python-agent.tar
+# curl -O https://images.rdoproject.org/queens/rdo_trunk/current-tripleo-rdo/overcloud-full.tar
+# tar xvf ironic-python-agent.tar
+# tar xvf overcloud-full.tar
 ```
 
 ### OSP13
@@ -417,32 +431,16 @@ openstack overcloud image upload --image-path /home/stack/images/
 ## Ironic preparation
 
 ### create list with ironic nodes (adjust!!!)
-Take the ironic_node lists from the KVM hosts from above.
+Use the ironic_node lists generated in a previous step
 ```
 cd
 cat << EOM > ironic_list
 52:54:00:16:54:d8 control-1-at-5b3s30 10.87.64.31 control 16235
 52:54:00:2a:7d:99 compute-1-at-5b3s30 10.87.64.31 compute 16230
-52:54:00:e0:54:b3 tsn-1-at-5b3s30 10.87.64.31 contrail-tsn 16231
-52:54:00:d6:2b:03 contrail-controller-1-at-5b3s30 10.87.64.31 contrail-controller 16234
-52:54:00:01:c1:af contrail-analytics-1-at-5b3s30 10.87.64.31 contrail-analytics 16233
-52:54:00:4a:9e:52 contrail-analytics-database-1-at-5b3s30 10.87.64.31 contrail-analytics-database 16232
-52:54:00:40:9e:13 control-1-at-centos 10.87.64.32 control 16235
-52:54:00:1d:58:4d compute-dpdk-1-at-centos 10.87.64.32 compute-dpdk-1-at-centos 16230
-52:54:00:6d:89:2d compute-2-at-centos 10.87.64.32 compute 16231
-52:54:00:a8:46:5a contrail-controller-1-at-centos 10.87.64.32 contrail-controller 16234
-52:54:00:b3:2f:7d contrail-analytics-1-at-centos 10.87.64.32 contrail-analytics 16233
-52:54:00:59:e3:10 contrail-analytics-database-1-at-centos 10.87.64.32 contrail-analytics-database 16232
-52:54:00:1d:8c:39 control-1-at-5b3s32 10.87.64.33 control 16235
-52:54:00:9c:4b:bf compute-1-at-5b3s32 10.87.64.33 compute 16230
-52:54:00:1d:a9:d9 compute-2-at-5b3s32 10.87.64.33 compute 16231
-52:54:00:cd:59:92 contrail-controller-1-at-5b3s32 10.87.64.33 contrail-controller 16234
-52:54:00:2f:81:1a contrail-analytics-1-at-5b3s32 10.87.64.33 contrail-analytics 16233
-52:54:00:a1:4a:23 contrail-analytics-database-1-at-5b3s32 10.87.64.33 contrail-analytics-database 16232
 EOM
 ```
 
-### add overcloud nodes to ironic
+### add overcloud VMs to ironic
 ```
 ipmi_password=ADMIN
 ipmi_user=ADMIN
@@ -466,6 +464,50 @@ while IFS= read -r line; do
                                         -c uuid -f value`
   openstack baremetal port create --node ${uuid} ${mac}
 done < <(cat ironic_list)
+
+DEPLOY_KERNEL=$(openstack image show bm-deploy-kernel -f value -c id)
+DEPLOY_RAMDISK=$(openstack image show bm-deploy-ramdisk -f value -c id)
+
+for i in `openstack baremetal node list -c UUID -f value`; do
+  openstack baremetal node set $i --driver-info deploy_kernel=$DEPLOY_KERNEL --driver-info deploy_ramdisk=$DEPLOY_RAMDISK
+done
+
+for i in `openstack baremetal node list -c UUID -f value`; do
+  openstack baremetal node show $i -c properties -f value
+done
+```
+### create list for computes with the following format
+```
+#MAC                      #NAME                      #IP           #PROFILE  #PORT
+0c:c4:7a:83:00:0c compute-1 172.26.2.141 compute 623
+0c:c4:7a:82:fd:a4 compute-2 172.26.2.142 compute 623
+
+```
+
+## add computes to ironic
+```
+ipmi_password=ADMIN
+ipmi_user=ADMIN
+while IFS= read -r line; do
+  mac=`echo $line|awk '{print $1}'`
+  name=`echo $line|awk '{print $2}'`
+  kvm_ip=`echo $line|awk '{print $3}'`
+  profile=`echo $line|awk '{print $4}'`
+  ipmi_port=`echo $line|awk '{print $5}'`
+  uuid=`openstack baremetal node create --driver ipmi \
+                                        --property cpus=4 \
+                                        --property memory_mb=16348 \
+                                        --property local_gb=100 \
+                                        --property cpu_arch=x86_64 \
+                                        --driver-info ipmi_username=${ipmi_user}  \
+                                        --driver-info ipmi_address=${kvm_ip} \
+                                        --driver-info ipmi_password=${ipmi_password} \
+                                        --driver-info ipmi_port=${ipmi_port} \
+                                        --name=${name} \
+                                        --property capabilities=profile:${profile},boot_option:local \
+                                        -c uuid -f value`
+  openstack baremetal port create --node ${uuid} ${mac}
+done < <(cat BAREMETAL_LIST)
 
 DEPLOY_KERNEL=$(openstack image show bm-deploy-kernel -f value -c id)
 DEPLOY_RAMDISK=$(openstack image show bm-deploy-ramdisk -f value -c id)
