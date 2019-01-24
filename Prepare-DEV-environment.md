@@ -66,14 +66,6 @@ git am ~/patches/controller-fix_vnic_semantics.patch
 cd /root/contrail-dev-env
 make setup
 make dep
-```
-
-At this point, the rest of the guide can be followed, for example to build the
-containers required for the deployment, execute::
-```
-cd /root/contrail-dev-env
-make setup
-make dep
 make rpm
 make containers
 ```
