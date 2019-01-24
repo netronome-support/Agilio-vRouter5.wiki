@@ -1,31 +1,57 @@
 # Agilio vRouter5 deployment guide on Ubuntu 18 using Juju
 
-Wiring Diagram
---------------
+# Overview
+
+This guide details the procedure to deploy Contrail 5 on Ubuntu 18 using Juju.
+
+# Requirements 
+
+In this example 4 baremetal machines were used:
+1x Orchestrator
+1x Controller
+2x Computes
+
+# Wiring Diagram
+
+In the wiring diagram below you'll see that there are 4 machines connected via 2 networks(Overlay VID u106 and underlay VID u2001)
+
 ![](https://github.com/netronome-support/Agilio-vRouter5/blob/master/cpt%20vrouter5%20UBUNTU%20debugging%20.png)
 
 
+# Step 1 - Wire the machines and configure the network devices as indicated above^
 
-Contrail 5.0 would provide support for Docker containers. The existing contrail components, which run as services on a BMS or VM, would be running within a Docker container in contrail 5.0.
-This document describes how to deploy contrail 5.0 Docker containers, which would be running the several contrail service components using contrail-charms
+# Step 2 - Configure orchestrator
 
-[Contrail-charms specs](specs/contrail-charms.md)
+## Deploy ubuntu 18 on the machine
 
-Deploying Contrail charms
--------------------------
+## Setup MAAS
+```
+apt-get install ipmitool
+apt -y install maas 
+snap install juju --classic
+
+dpkg-reconfigure maas-region-controller
+maas createadmin
+```
+
+## Enlist the rest of the machines to MAAS
+```
+# to PXE boot machines
+
+for i in 133 134 149;do
+ipmitool -I lanplus -H 172.26.2.$i -U ADMIN -P ADMIN chassis bootdev pxe
+ipmitool -I lanplus -H 172.26.2.$i -U ADMIN -P ADMIN chassis power reset
+done
+```
+
+
+
 
 1. Install cloud and juju on the dedicated machine from where the deploy is started:
 ```
     sudo apt-get update
     sudo apt-get upgrade
     sudo apt-get install juju
-```
-[Installing juju](https://docs.jujucharms.com/2.4/en/getting-started)
-
-2. Configure juju:
-```
-juju add-cloud <cloud-name>
-juju add-credential <cloud name>
 ```
 
 You can see possible clouds that you can use with `juju clouds` command.
