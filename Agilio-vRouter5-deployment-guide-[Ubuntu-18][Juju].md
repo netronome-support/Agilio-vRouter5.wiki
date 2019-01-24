@@ -103,7 +103,7 @@ git clone https://github.com/Juniper/contrail-charms -b R5
 
 Add your credentials to &docker-user and &docker-password^
 
-Run
+## Deploy
 ```
 juju deploy mario-contrail5-docker-bundle.yaml
 ```
