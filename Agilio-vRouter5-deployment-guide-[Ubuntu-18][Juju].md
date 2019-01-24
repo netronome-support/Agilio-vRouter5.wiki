@@ -50,7 +50,23 @@ done
 # Step 3 - Configure Juju
 
 ## Create Juju controller VM
-[Create and PXE boot a Juju VM](https://github.com/netronome-support/Agilio-vRouter5/wiki/Create-Juju-VM)
+```
+vcpus=4
+vram=4096
+virt-install --name jujuvm \
+  --disk size=20,path=/var/lib/libvirt/images/jujuvm.qcow2 \
+  --vcpus=${vcpus} \
+  --ram=${vram} \
+  --network bridge=br0,model=virtio \
+  --boot network \
+  --virt-type kvm \
+  --import \
+  --os-variant ubuntu18.04 \
+  --graphics vnc \
+  --serial pty \
+  --noautoconsole \
+  --console pty,target_type=virtio
+```
 
 ## Bootstrap the Juju controller
 ```
