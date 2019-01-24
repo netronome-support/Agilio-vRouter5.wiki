@@ -599,8 +599,10 @@ openstack overcloud container image prepare \
 
 #### Upload openstack containers
 ```
-#openstack overcloud container image upload --config-file ~/local_registry_images.yaml
-
+# openstack overcloud container image upload --config-file ~/local_registry_images.yaml
+```
+NOTE: At the time of this deployment the default openstack command deleted the images after uploading them, use the script below if this is still the case:
+```
 # create_local_reg.sh
 #!/bin/bash
 
