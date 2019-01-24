@@ -47,14 +47,7 @@ done
 # Step 3 - Configure Juju
 
 ## Create Juju controller VM
-[Create and PXE boot Juju VM](https://github.com/netronome-support/Agilio-vRouter5/wiki/Create-Juju-VM)
-
-## Enable internet access to VMs
-```
-iptables -A FORWARD -i eno1 -o br0 -m state --state RELATED,ESTABLISHED -j ACCEPT 
-iptables -A FORWARD -i br0 -o eno1 -j ACCEPT
-iptables -t nat -A POSTROUTING -o eno1 -j MASQUERADE
-```
+[Create and PXE boot a Juju VM](https://github.com/netronome-support/Agilio-vRouter5/wiki/Create-Juju-VM)
 
 ## Bootstrap the Juju controller
 ```
