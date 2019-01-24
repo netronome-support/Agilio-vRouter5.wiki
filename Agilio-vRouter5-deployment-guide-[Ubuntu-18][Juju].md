@@ -19,7 +19,9 @@ In the wiring diagram below you'll see that there are 4 machines connected via 2
 ![](https://github.com/netronome-support/Agilio-vRouter5/blob/master/cpt%20vrouter5%20UBUNTU%20debugging%20.png)
 
 
-# Step 1 - Wire the machines and configure the network devices as indicated above^
+# Step 1 - Prepare Infrastructure
+
+Wire the machines and configure the network devices as indicated above
 
 # Step 2 - Setup MAAS
 
