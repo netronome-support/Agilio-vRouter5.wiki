@@ -20,9 +20,9 @@ In the wiring diagram below you'll see that there are 4 machines connected via 2
 
 # Step 1 - Wire the machines and configure the network devices as indicated above^
 
-# Step 2 - Configure orchestrator
+# Step 2 - Setup MAAS
 
-## Deploy ubuntu 18 on the machine
+Firstly, deploy ubuntu 18 on the machine
 
 ## Setup MAAS
 ```
@@ -44,14 +44,21 @@ ipmitool -I lanplus -H 172.26.2.$i -U ADMIN -P ADMIN chassis power reset
 done
 ```
 
+# Step 3 - Configure Juju
 
+## Create Juju controller VM
+[Create and PXE boot Juju VM](https://github.com/netronome-support/Agilio-vRouter5/wiki/Create-Juju-VM)
 
-
-1. Install cloud and juju on the dedicated machine from where the deploy is started:
+## Enable internet access to VMs
 ```
-    sudo apt-get update
-    sudo apt-get upgrade
-    sudo apt-get install juju
+iptables -A FORWARD -i eno1 -o br0 -m state --state RELATED,ESTABLISHED -j ACCEPT 
+iptables -A FORWARD -i br0 -o eno1 -j ACCEPT
+iptables -t nat -A POSTROUTING -o eno1 -j MASQUERADE
+```
+
+## Bootstrap the Juju controller
+```
+juju bootstrap --bootstrap-series=bionic mymaas jujuvm
 ```
 
 You can see possible clouds that you can use with `juju clouds` command.
@@ -90,38 +97,30 @@ maas-region apikey --username=admin > maas.admin.key
 juju add-credential mymaas  #add credentials(admin and maas.admin.key)
 ```
 
-[Using MAAS with Juju](https://docs.jujucharms.com/2.4/en/clouds-maas)
+# Step 4 - Deploy
 
-3. Create controller:
-```
-juju bootstrap --bootstrap-series=xenial <cloud name> <controller name>
-```
-[Bootstrapping controller](https://docs.jujucharms.com/2.4/en/controllers-creating)
-
-4. Download charms:
+## Download charms:
 ```
 git clone https://github.com/Juniper/contrail-charms -b R5
 ```
 
-5. Deploy Contrail:
+## Grab example bundle here
+[Example bundle](https://github.com/netronome-support/Agilio-vRouter5/blob/master/mario-contrail5-docker-bundle.yaml)
 
-  You can deploy charms in bundle or manually.
+Add your credentials to &docker-user and &docker-password^
 
-  [Charm bundles](https://docs.jujucharms.com/2.4/en/charms-bundles)
+Run
+```
+juju deploy mario-contrail5-docker-bundle.yaml
+```
 
-- With bundle:
-    - Create or modify the Juju deployment bundle yaml file to point to machines in which the contrail-charms should be deployed and to include options you need.
-    - Deploy the bundle using the command `juju deploy <bundle_yaml_file>`
-    - [Example of bundle.yaml file for deployment of OpenStack and Contrail in Amazon environment.](./contrail-docker-bundle-ha.yaml)
+Follow deployment status
+```
+juju status
+```
 
-- Manually
+#############################################################
 
-    [How to deploy Contail with OpenStack](./manual-deploy.md)
-
-    [Using the Manual cloud with Juju](https://docs.jujucharms.com/2.4/en/clouds-manual)
-
-6. You can check the status of your deployment using `juju status` command.
-[Unit status. Juju documentation.](https://docs.jujucharms.com/2.4/en/reference-status)
 
 Configuration
 -------------
