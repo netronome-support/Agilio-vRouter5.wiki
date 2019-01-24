@@ -689,25 +689,85 @@ tripleo-heat-templates/environments/contrail/contrail-services.yaml
 ## deploy the stack
 ### tripleo upstream queens
 ```
-openstack overcloud deploy --templates ~/tripleo-heat-templates \
-  -e ~/overcloud_images.yaml \
-  -e ~/tripleo-heat-templates/environments/network-isolation.yaml \
-  -e ~/tripleo-heat-templates/environments/docker.yaml \
-  -e ~/tripleo-heat-templates/environments/contrail/contrail-plugins.yaml \
-  -e ~/tripleo-heat-templates/environments/contrail/contrail-services.yaml \
-  -e ~/tripleo-heat-templates/environments/contrail/contrail-net.yaml \
-  --roles-file ~/tripleo-heat-templates/roles_data_contrail_aio.yaml
+. ~/stackrc
+time openstack overcloud deploy --templates \
+-e /usr/share/openstack-tripleo-heat-templates/environments/network-isolation.yaml \
+-e /usr/share/openstack-tripleo-heat-templates/environments/docker.yaml \
+-e /usr/share/openstack-tripleo-heat-templates/environments/enable-swap-partition.yaml \
+-e /usr/share/openstack-tripleo-heat-templates/environments/enable-swap.yaml \
+-e ~/contrail-tripleo-heat-templates/environments/contrail/contrail-plugins.yaml \
+-e environment.yaml \
+-e ~/docker_registry.yaml \
+-e role_mappings.yaml \
+-r roles_data.yaml \
+--libvirt-type kvm \
+--ntp-server ntp.is.co.za $*
+
 ```
-### OSP13
+
+# Post-deployment actions
+## Preparation on the Undercloud
 ```
-openstack overcloud deploy --templates ~/tripleo-heat-templates \
-  -e ~/overcloud_images.yaml \
-  -e ~/tripleo-heat-templates/environments/network-isolation.yaml \
-  -e ~/tripleo-heat-templates/environments/contrail/contrail-plugins.yaml \
-  -e ~/tripleo-heat-templates/environments/contrail/contrail-services.yaml \
-  -e ~/tripleo-heat-templates/environments/contrail/contrail-net.yaml \
-  --roles-file ~/tripleo-heat-templates/roles_data_contrail_aio.yaml
+    COMPUTE_NODES=$(openstack server list -f json -c Networks -c Flavor | jq -r '.[] | select(.Flavor=="compute").Networks' | sed 's/ctlplane=//')
+
+    for COMPUTE_NODE in ${COMPUTE_NODES}; do ssh-keyscan -H ${COMPUTE_NODE} >> ~/.ssh/known_hosts; done
+    for COMPUTE_NODE in ${COMPUTE_NODES}; do scp -r post-deploy/ heat-admin@${COMPUTE_NODE}: ; done
 ```
+
+## Enabling acceleration on a Compute node
+```
+# Disable DHCP on all unused interfaces::
+
+    sudo ./post-deploy/fixup-ifcfg.sh
+
+# Patch the Nova Compute docker::
+
+    sudo ./post-deploy/patch-nova_compute.sh
+
+# Enable the required repos and install the rpm packages::
+
+    sudo ./post-deploy/enable-repos.sh
+    sudo yum -y install kernel-devel-$(uname -r) kernel-headers-$(uname -r) ./post-deploy/rpms/*.rpm
+
+# Build and install the required kernel modules::
+
+    ./post-deploy/build-kmods.sh
+    sudo ./post-deploy/install-kmods.sh
+
+# Install the startup scripts and start the accelerated vRouter::
+
+    sudo ./post-deploy/install-startup-scripts.sh
+    sudo docker stop contrail_vrouter_agent
+    sudo rmmod vrouter
+    sudo /opt/netronome/bin/ns-vrouter-ctl start
+    sudo ifup vhost0
+    sudo ./post-deploy/update-config.sh
+    sudo systemctl start virtio-forwarder
+    sudo docker restart nova_libvirt
+    sudo docker restart nova_compute
+    sudo docker start contrail_vrouter_agent
+
+# Check the status of the Tungsten Fabric services::
+
+    sudo contrail-status
+```
+
+## Verification
+
+To determine the Contrail UI endpoint, the listening port can be determined
+by connecting via ssh to the Contrail Controller and inspecting the listening
+services:
+
+```
+    (undercloud)# ssh heat-admin@$CONTRAIL_CONTROLLER
+    (contrail-controller)# sudo ss -nlp | grep 8143
+```
+
+Please note that Firefox pins SSL certificates: it might be required to clear
+the previously accepted self-signed certificate in order to establish a
+connection.
+
+
 
 # quick VM start
 ```
