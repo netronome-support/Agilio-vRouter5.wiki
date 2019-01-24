@@ -3,14 +3,14 @@
 
 This guide details the procedure to deploy Contrail 5 on Ubuntu 18 using Juju.
 
-# Requirements 
+## Requirements 
 
 In this example 4 baremetal machines were used:
 * 1x Orchestrator
 * 1x Controller
 * 2x Computes
 
-# Wiring Diagram
+## Wiring Diagram
 
 In the wiring diagram below you'll see that there are 4 machines connected via 2 networks
 * Overlay/mgmt VID u106 
