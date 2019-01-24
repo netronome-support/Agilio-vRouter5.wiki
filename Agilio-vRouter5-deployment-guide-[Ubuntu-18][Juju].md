@@ -108,6 +108,11 @@ Run
 juju deploy mario-contrail5-docker-bundle.yaml
 ```
 
+NOTE: Contrail requires NTPq, and vanilla Bionic uses Chrony, hence during deployment run the following:
+```
+juju run --application ntp "apt-get -y install ntp"
+```
+
 Follow deployment status
 ```
 juju status
