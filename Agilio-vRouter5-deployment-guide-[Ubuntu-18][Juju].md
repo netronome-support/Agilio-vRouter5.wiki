@@ -1,8 +1,10 @@
-# contrail-charms
-Juju charms for Contrail services.
+# Agilio vRouter5 deployment guide on Ubuntu 18 using Juju
 
-Overview
---------
+Wiring Diagram
+--------------
+![](https://github.com/netronome-support/Agilio-vRouter5/blob/master/cpt%20vrouter5%20UBUNTU%20debugging%20.png)
+
+
 
 Contrail 5.0 would provide support for Docker containers. The existing contrail components, which run as services on a BMS or VM, would be running within a Docker container in contrail 5.0.
 This document describes how to deploy contrail 5.0 Docker containers, which would be running the several contrail service components using contrail-charms
