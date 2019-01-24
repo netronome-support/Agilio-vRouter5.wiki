@@ -1,4 +1,3 @@
-# Agilio vRouter5 deployment guide on Ubuntu 18 using Juju
 
 # Overview
 
