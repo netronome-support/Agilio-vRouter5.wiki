@@ -14,7 +14,7 @@ In this example 4 baremetal machines were used:
 
 In the wiring diagram below you'll see that there are 4 machines connected via 2 networks
 * Overlay/mgmt VID u106 
-* Underlay/tenant VID u200
+* Underlay/tenant VID u2001
 
 ![](https://github.com/netronome-support/Agilio-vRouter5/blob/master/cpt%20vrouter5%20UBUNTU%20debugging%20.png)
 
