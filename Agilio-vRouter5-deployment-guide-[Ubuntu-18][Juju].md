@@ -21,7 +21,7 @@ In the wiring diagram below you'll see that there are 4 machines connected via 2
 
 # Step 1 - Prepare Infrastructure
 
-Wire the machines and configure the network devices as indicated above
+Wire the machines and configure the network devices as indicated in the wiring diagram above
 
 # Step 2 - Setup MAAS
 
