@@ -11,8 +11,7 @@ Currently the following combinations of Operating System/OpenStack/Deployer/Cont
 2. Undercloud
 3. Overcloud
 
-# Example files
-[Example files](https://github.com/netronome-support/Agilio-vRouter5/tree/master/vrouter5_rdo_example_files)
+### Example configuration files can be found [here](https://github.com/netronome-support/Agilio-vRouter5/tree/master/vrouter5_rdo_example_files)
 
 # Infrastructure considerations
 There are many different ways on how to create the infrastructure providing
