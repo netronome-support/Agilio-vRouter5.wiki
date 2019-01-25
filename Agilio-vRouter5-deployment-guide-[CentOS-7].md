@@ -787,3 +787,14 @@ openstack subnet create --subnet-range 1.0.0.0/24 --network net1 sn1
 nova boot --image cirros --flavor cirros --nic net-id=`openstack network show net1 -c id -f value` --availability-zone nova:overcloud-novacompute-0.localdomain c1
 nova list
 ```
+
+NOTE: Accelerated configs are not persistent across reboots..
+### After reboot of computes*
+```
+    sudo docker stop contrail_vrouter_agent
+    sudo rmmod vrouter
+    sudo /opt/netronome/bin/ns-vrouter-ctl start
+    sudo ifup vhost0
+    sudo systemctl start virtio-forwarder
+    sudo docker start contrail_vrouter_agent
+```
