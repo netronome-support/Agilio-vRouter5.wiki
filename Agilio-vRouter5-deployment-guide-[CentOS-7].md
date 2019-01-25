@@ -11,6 +11,9 @@ Currently the following combinations of Operating System/OpenStack/Deployer/Cont
 2. Undercloud
 3. Overcloud
 
+# Example files
+[Example files](https://github.com/netronome-support/Agilio-vRouter5/tree/master/vrouter5_rdo_example_files)
+
 # Infrastructure considerations
 There are many different ways on how to create the infrastructure providing
 the control plane elements. In this example all control plane functions
@@ -401,7 +404,7 @@ openstack subnet set `openstack subnet show ctlplane-subnet -c id -f value` --dn
 ## add an external api interface
 ```
 sudo ip link add name vlan720 link br-ctlplane type vlan id 720
-sudo ip addr add 10.2.0.254/24 dev vlan720 #change IP to match external_api gateway
+sudo ip addr add 10.0.112.254/24 dev vlan720 #change IP to match external_api gateway
 sudo ip link set dev vlan720 up
 ```
 
