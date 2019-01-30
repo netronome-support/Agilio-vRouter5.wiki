@@ -136,11 +136,11 @@ Follow deployment status
 juju status
 ```
 
-## More details
+## Operational details
 ### Default horizon creds
-Domain: admin_domain
-Admin: Admin
-Password: password (configured in the bundle)
+* Domain: admin_domain
+* Admin: Admin
+* Password: password (configured in the bundle)
 
 #############################################################
 
