@@ -48,7 +48,7 @@ contrail-dev-env-rpm-repo  [Repo server for contrail RPMs after they are build]
 contrail-dev-env-registry  [Registry for contrail containers after they are built]
 ```
 
-### 4. Attach to developer-sandbox container
+### 4. Attach to developer-sandbox container and patch sources
 
 ```
 docker attach contrail-developer-sandbox
@@ -60,6 +60,8 @@ cd /root/contrail/controller
 git config --global user.email "your@email.com"
 git config --global user.name "Your Name"
 git am ~/patches/controller-fix_vnic_semantics.patch
+cd ../vrouter
+git am ~/patches/0001-Include-hardware-offload-hooks.patch
 ```
 
 ### 5. Run scons, UT, make RPMS or make containers
