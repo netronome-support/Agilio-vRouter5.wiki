@@ -14,6 +14,10 @@ For CentOS/RHEL/Fedora linux host:
 ```
 yum install docker
 ```
+For Ubuntu linux host:
+```
+apt install docker.io
+```
 
 NOTE (only if you hit any issues): 
 Make sure that your docker engine supports images bigger than 10GB. For instructions,
