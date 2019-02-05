@@ -51,7 +51,7 @@ contrail-dev-env-registry  [Registry for contrail containers after they are buil
 ### 4. Attach to developer-sandbox container and patch sources
 
 ```
-docker exec -it contrail-developer-sandbox bash
+docker attach contrail-developer-sandbox
 mkdir -p ~/patches
 curl 'https://review.opencontrail.org/changes/47586/revisions/69b7cfe2721ea6093d9c354094c1dcff7cd9c3bf/patch?download' | base64 -d > ~/patches/controller-fix_vnic_semantics.patch
 cd /root/contrail
