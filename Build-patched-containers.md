@@ -1,5 +1,5 @@
 The goal of this step is to build a set of containers on the ``R5.0`` branch of
-Tungsten Fabric, with https://review.opencontrail.org/47586/ applied.
+Tungsten Fabric, with offloading patches applied.
 
 Create a ``~/patches`` directory and copy the ``fix-container-build.patch``
 file from the ``build/patches/`` path of the extracted package into it::
