@@ -109,6 +109,43 @@ maas-region apikey --username=admin > maas.admin.key
 juju add-credential mymaas  #add credentials(admin and maas.admin.key)
 ```
 
+# Step 5 - Setup repo:
+
+Copy Netrononome and patched Openstack packages to /var/www
+
+```
+# apt install -y gnupg dpkg-sig rng-tools reprepro apache2
+# gpg --gen-key
+# gpg --armor --output vrouter_repo.key --export
+
+# cd /var/www/html/
+# mkdir -p ubuntu/conf
+# cd ubuntu/conf
+ 
+# cat <<EOF > distributions
+Origin: contrail.juniper.net
+Label: contrail.juniper.net
+Codename: bionic
+Architectures: amd64 source
+Components: main
+Description: Contrail 5 Repository
+SignWith: yes
+DebOverride: override.bionic
+DscOverride: override.bionic
+EOF
+ 
+# cat <<EOF > options
+verbose
+ask-passphrase
+basedir /var/www/html/ubuntu
+EOF
+ 
+# touch override.bionic
+ 
+# cd /var/www/html/ubuntu
+# reprepro --ask-passphrase -Vb . includedeb bionic /var/www/html/*.deb
+```
+
 # Step 4 - Deploy
 
 ## Download charms:
