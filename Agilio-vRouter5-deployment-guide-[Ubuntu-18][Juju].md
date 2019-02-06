@@ -109,9 +109,9 @@ maas-region apikey --username=admin > maas.admin.key
 juju add-credential mymaas  #add credentials(admin and maas.admin.key)
 ```
 
-# Step 5 - Setup repo:
+# Step 4 - Setup repo:
 
-Copy Netrononome and patched Openstack packages to /var/www
+Copy Netrononome and patched Openstack packages to /var/www/html
 
 ```
 # apt install -y gnupg dpkg-sig rng-tools reprepro apache2
@@ -146,7 +146,10 @@ EOF
 # reprepro --ask-passphrase -Vb . includedeb bionic /var/www/html/*.deb
 ```
 
-# Step 4 - Deploy
+**Add the repository to MAAS (MAAS GUI -> Settings -> Package repositories)
+
+
+# Step 5 - Deploy
 
 ## Download charms:
 ```
