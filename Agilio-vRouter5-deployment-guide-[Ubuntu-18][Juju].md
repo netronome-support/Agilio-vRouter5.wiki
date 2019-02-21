@@ -48,9 +48,14 @@ done
 ```
 
 ## Create tags
-- The following kernel command line options are required by agilio-vrouter, The hugepages for the virtio-forwarder and iommu enablement for the SR-IOV passthrough. This should be done in MAAS by adding a tag with the required kernel options using the following command(Hint: Log into MAAS first as detailed in *2.1*):
+- The following kernel command line options are required by agilio-vrouter, The hugepages for the virtio-forwarder and iommu enablement for the SR-IOV passthrough. This should be done in MAAS by adding a tag with the required kernel options using the following commands:
 
 ```
+#log into MAAS
+maas-region apikey --username=admin > maas.admin.key
+maas login admin http://localhost:5240/MAAS/api/2.0 - < maas.admin.key
+
+#create tag
 maas <profile_name> tags create name='<tag_name>' comment='<a_comment>' kernel_opts='intel_iommu=on iommu=pt default_hugepagesz=2M hugepagesz=2M hugepages=<nr_hugepages>'
 ```
 
