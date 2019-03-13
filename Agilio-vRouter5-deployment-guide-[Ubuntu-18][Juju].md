@@ -172,7 +172,8 @@ git clone https://github.com/Juniper/contrail-charms -b R5
 ```
 
 ## Grab example bundle here
-!![Example bundle](https://github.com/netronome-support/Agilio-vRouter5/blob/master/agilio-vrt5-docker-bundle-5.1.0.yaml)
+
+[Example bundle - Agilio/Kernel/DPDK](https://github.com/netronome-support/Agilio-vRouter5/blob/master/agilio-vrt5-docker-bundle-5.1.0.yaml)
 
 Add your contrail registry credentials to _&docker-user_ and _&docker-password_ in the bundle
 
