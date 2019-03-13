@@ -172,13 +172,13 @@ git clone https://github.com/Juniper/contrail-charms -b R5
 ```
 
 ## Grab example bundle here
-[Example bundle](https://github.com/netronome-support/Agilio-vRouter5/blob/master/mario-contrail5-docker-bundle.yaml)
+!![Example bundle](https://github.com/netronome-support/Agilio-vRouter5/blob/master/agilio-vrt5-docker-bundle-5.1.0.yaml)
 
 Add your contrail registry credentials to _&docker-user_ and _&docker-password_ in the bundle
 
 ## Deploy
 ```
-juju deploy mario-contrail5-docker-bundle.yaml
+juju deploy agilio-vrt5-docker-bundle-5.1.0
 ```
 
 NOTE: Contrail requires NTPq, and vanilla Bionic uses Chrony, hence during deployment run the following:
