@@ -7,7 +7,7 @@ This guide details the procedure to deploy Contrail 5 on Ubuntu 18 using Juju.
 
 In this example 4 baremetal machines were used:
 * 1x Orchestrator
-* 1x Controller
+* 1x Controller (with at least 64 GB RAM)
 * 2x Computes
 
 ## Wiring Diagram
@@ -25,54 +25,151 @@ Wire the machines and configure the network devices as indicated in the wiring d
 
 # Step 2 - Setup MAAS
 
-Firstly, deploy ubuntu 18 on the machine
+Firstly, deploy ubuntu 18 on the machine (Hereon referred to as the MAAS node).
 
 ## Setup MAAS
 ```
 apt-get install ipmitool
 apt -y install maas 
 snap install juju --classic
+wget http://pahome.netronome.com/releases-intern/vrouter/builds/Netronome_R5.1.0_build_1_Juju.tgz
+tar -xf Netronome_R5.1.0_build_1_Juju.tgz
 
 dpkg-reconfigure maas-region-controller
+ssh-keygen
 maas createadmin
+## e.g. admin/netronome
 ```
+
+Log into MAAS.
+```
+maas-region apikey --username=admin > maas.admin.key
+maas login admin http://localhost:5240/MAAS/api/2.0 - < maas.admin.key
+```
+
+Modify the contents of the GRUB file (In /etc/default/grub update the GRUB_CMDLINE_LINUX_DEFAULT variable):
+```
+GRUB_CMDLINE_LINUX_DEFAULT="intel_iommu=on iommu=pt hugepagesz=2M hugepages=3000 default_hugepagesz=1G hugepagesz=1G hugepages=8"
+
+update-grub2
+reboot
+```
+
+Define a bridge on the MAAS node.
+Add the private management port and bridge configurations.
+Typical contents of /etc/netplan/config.yaml are shown below; modify this accordingly.
+
+```
+network:
+ version: 2
+ renderer: networkd
+ ethernets:
+   <LAN_interface>:
+     addresses: [<LAN_IP>/<subnet>]
+     gateway4: <LAN_gateway>
+     nameservers:
+       search: [netronome.com, za.netronome.com, vrt.netronome.com, pa.netronome.com]
+       addresses: [192.168.3.3, 8.8.8.8]
+
+   <Private_MAAS_management_interface>:
+     dhcp4: no
+     dhcp6: no
+
+ bridges:
+   br1:
+     interfaces: [<Private_MAAS_management_interface>]
+     addresses: [10.1.1.1/24]
+     dhcp4: no
+     dhcp6: no
+     parameters:
+       stp: false
+       forward-delay: 0
+```
+
+To generate and apply the required configuration for the renderers use: 
+```
+sudo netplan generate
+sudo netplan apply
+```
+
+Log into the MAAS webUI using (credentials: admin/netronome):
+```
+http://<MAAS_node_IP>:5240/MAAS/#/dashboard
+```
+
+Get the ssh key to be used by MAAS and upload to the MAAS webUI under the “admin” tab (top right of MAAS webUI) -> ssh keys
+```
+cat ~/.ssh/id_rsa.pub
+```
+
+The subnet of the bridge created on the MAAS node will reflect in the MAAS webUI under the “subnets” tab.
+On the newly created subnet of the bridge (10.1.1.0/24), click on “untagged” and enable DHCP (take action drop down) and define an appropriate subnet range. An adequate range is [10.1.1.10 , 10.1.1.200].
+
+Next, under the subnets tab on the top panel of the webUI, add a fabric with an appropriate name (eg. fabric-contrail). Then add a subnet with a corresponding name (eg. contrail_subnet), CIDR 10.1.2.0/24, gateway 10.1.2.1, DNS 8.8.8.8.
+
 
 ## Enlist the rest of the machines to MAAS
+### To PXE boot machines
 ```
-# to PXE boot machines
-
 for i in 133 134 149;do
 ipmitool -I lanplus -H 172.26.2.$i -U ADMIN -P ADMIN chassis bootdev pxe
 ipmitool -I lanplus -H 172.26.2.$i -U ADMIN -P ADMIN chassis power reset
 done
 ```
 
-## Create tags
-- The following kernel command line options are required by agilio-vrouter, The hugepages for the virtio-forwarder and iommu enablement for the SR-IOV passthrough. This should be done in MAAS by adding a tag with the required kernel options using the following commands:
+After PXE booting the physical nodes, new nodes will appear in the MAAS webUI. Edit the names of these nodes to reflect the cluster nodes (confirm using the corresponding populated power configuration in MAAS).
+Ensure that Ubuntu 18 is used for commissioning and deployment.
+
+Upload to MAAS the commissioning script (00-maas-01-dagilio) found in /root/Netronome_R5.1.0_build_1_Juju/maas-commissioning-script
+
+Commission the nodes on MAAS: “take action” drop down and select “commission”.
+After commissioning the nodes, give the nfp_p0 ports on the control and compute nodes an IP on the underlay network.
+
+### Create tags
+The following kernel command line options are required by agilio-vrouter, The hugepages for the virtio-forwarder and iommu enablement for the SR-IOV passthrough. This should be done in MAAS by adding a tag with the required kernel options using the following commands:
 
 ```
-# log into MAAS
-maas-region apikey --username=admin > maas.admin.key
-maas login admin http://localhost:5240/MAAS/api/2.0 - < maas.admin.key
-
 # create tag
 maas <profile_name> tags create name='<tag_name>' comment='<a_comment>' kernel_opts='intel_iommu=on iommu=pt default_hugepagesz=2M hugepagesz=2M hugepages=<nr_hugepages>'
+
+# As an example:
+maas admin tag update '<compute_node_1_tag>' kernel_opts='intel_iommu=on iommu=pt default_hugepagesz=2M hugepagesz=2M hugepages=8196'
 ```
 
-- Navigate to the "Agilio" nodes on the MAAS GUI and assign the created tag
+Navigate to the "Agilio" nodes on the MAAS GUI and assign the created tag
 
 
 # Step 3 - Configure Juju
 
-## Create Juju controller VM
+## Create three VMs.
+These VMs will be used to bootstrap juju, represent a local repository or hold the neutron API container.
 ```
+## Create a maas directory in root on the MAAS node:
+sudo mkdir -p ~maas
+sudo chown maas:maas ~maas
+
+## Add a login shell for the MAAS user:
+sudo chsh -s /bin/bash maas
+
+## Generate an SSH keypair as the MAAS user (Respond with ENTER for each subsequent question until command task completion):
+sudo -u maas ssh-keygen
+
+## Add the public key to ~/.ssh/authorized_keys on the VM host so virsh can use SSH without a password. 
+sudo -u maas -i ssh-copy-id root@10.1.1.1
+
+## As the maas user, test virsh commands against libvirt at 10.1.1.1:
+sudo -u maas virsh -c qemu+ssh://root@10.1.1.1/system list --all
+apt-get -y install openvswitch-switch openvswitch-common libvirt-bin libguestfs-tools virtinst net-tools virt-manager
+
+## Create the juju bootstrap VM
 vcpus=4
 vram=4096
-virt-install --name jujuvm \
-  --disk size=20,path=/var/lib/libvirt/images/jujuvm.qcow2 \
+diskS=20
+virt-install --name jujubootstrap \
+  --disk size=${diskS},path=/var/lib/libvirt/images/jujubootstrap.qcow2 \
   --vcpus=${vcpus} \
   --ram=${vram} \
-  --network bridge=br0,model=virtio \
+  --network bridge=br1,model=virtio \
   --boot network \
   --virt-type kvm \
   --import \
@@ -81,11 +178,48 @@ virt-install --name jujuvm \
   --serial pty \
   --noautoconsole \
   --console pty,target_type=virtio
+
+## Create the local repository VM
+virt-install --name localrepo \
+  --disk size=${diskS},path=/var/lib/libvirt/images/localrepo.qcow2 \
+  --vcpus=${vcpus} \
+  --ram=${vram} \
+  --network bridge=br1,model=virtio \
+  --boot network \
+  --virt-type kvm \
+  --import \
+  --os-type Linux \
+  --graphics vnc \
+  --serial pty \
+  --noautoconsole \
+  --console pty,target_type=virtio
+
+## Create the neutron API VM
+virt-install --name neutron \
+  --disk size=${diskS},path=/var/lib/libvirt/images/neutron.qcow2 \
+  --vcpus=${vcpus} \
+  --ram=${vram} \
+  --network bridge=br1,model=virtio \
+  --boot network \
+  --virt-type kvm \
+  --import \
+  --os-type Linux \
+  --graphics vnc \
+  --serial pty \
+  --noautoconsole \
+  --console pty,target_type=virtio
 ```
+Commission these VMs and give the neutron API VM a tag of "neutron", which will be used in the juju deploy bundle. Furthermore, deploy the local repository VM.
 
 ## Bootstrap the Juju controller
 ```
-juju bootstrap --bootstrap-series=bionic mymaas jujuvm
+## Run the following script to enable forwarding, on the MAAS node:
+#!/bin/bash
+
+/sbin/iptables -t nat -A POSTROUTING -o <LAN_eth_port> -j MASQUERADE
+/sbin/iptables -A FORWARD -i <LAN_eth_port> -o br1 -m state --state RELATED,ESTABLISHED -j ACCEPT
+/sbin/iptables -A FORWARD -i br1 -o <LAN_eth_port> -j ACCEPT
+sudo sysctl -w net.ipv4.ip_forward=1
 ```
 
 You can see possible clouds that you can use with `juju clouds` command.
@@ -115,13 +249,16 @@ Cloud Types
   oracle
   vsphere
 ```
-
-As an example for maas:
 ```
-juju add-cloud mymaas       #select cloud type: maas, enter the API endpoint url e.g. http://172.26.1.143:5240/MAAS/)
+juju add-cloud mymaas 
+## select maas and enter the maas API url; eg. http://<LAN_IP_of_MAAS_node>:5240/MAAS/api/2.0
 
-maas-region apikey --username=admin > maas.admin.key
-juju add-credential mymaas  #add credentials(admin and maas.admin.key)
+Pword=`$(cat maas.admin.key)`
+juju add-credential mymaas 
+## Use credentials: user=admin and password=$Pword
+
+## Then bootstrap the juju VM:
+juju bootstrap --debug --no-gui --bootstrap-series=bionic mymaas myjujucontroller --to jujubootstrap.maas
 ```
 
 # Step 4 - Setup repo:
@@ -129,15 +266,32 @@ juju add-credential mymaas  #add credentials(admin and maas.admin.key)
 Copy Netrononome and patched Openstack packages to /var/www/html
 
 ```
-# apt install -y gnupg dpkg-sig rng-tools reprepro apache2
-# gpg --gen-key
-# gpg --armor --output vrouter_repo.key --export
+apt install -y gnupg dpkg-sig rng-tools reprepro apache2
+gpg --gen-key
+gpg --armor --output vrouter_repo.key --export
+apt-get -y install apache2
 
-# cd /var/www/html/
-# mkdir -p ubuntu/conf
-# cd ubuntu/conf
+## In /root/ build the patched packages.
+wget http://pahome.netronome.com/releases-intern/vrouter/builds/Netronome_R5.1.0_build_1_Juju.tgz
+tar -xzf Netronome_R5.1.0_build_1_Juju.tgz
+cd /root/Netronome_R5.1.0_build_1_Juju/package_builder/bionic-queens-nova-agilio-builder/
+./00_build_dev_env_img.sh
+./01_build_packages.sh
+
+## This action returns a tarball that contains the patched agilio debs
+tar -xf agilio_patched_debs.tar
+
+## Copy all relevant debs to /var/www/html/
+cd /var/www/html/
+cp /root/Netronome_R5.1.0_build_1_Juju/package_builder/bionic-queens-nova-agilio-builder/agilio_patched_debs/*.deb .
+cp /root/Netronome_R5.1.0_build_1_Juju/dependencies/*.deb .
+
+## Make repository configuration directory.
+cd /var/www/html/
+mkdir -p ubuntu/conf
+cd ubuntu/conf
  
-# cat <<EOF > distributions
+cat <<EOF > distributions
 Origin: contrail.juniper.net
 Label: contrail.juniper.net
 Codename: bionic
@@ -149,37 +303,56 @@ DebOverride: override.bionic
 DscOverride: override.bionic
 EOF
  
-# cat <<EOF > options
+cat <<EOF > options
 verbose
 ask-passphrase
 basedir /var/www/html/ubuntu
 EOF
  
-# touch override.bionic
+touch override.bionic
  
-# cd /var/www/html/ubuntu
-# reprepro --ask-passphrase -Vb . includedeb bionic /var/www/html/*.deb
+cd /var/www/html/ubuntu
+reprepro --ask-passphrase -Vb . includedeb bionic /var/www/html/*.deb
+
+## The local repository key must be added to MAAS.
+cd /root/
+cat vrouter_repo.key
+
+## Add this key and repo VM URL to MAAS (MAAS GUI -> Settings -> Package repositories)
+## Select "Add repository"
+Name = Contrail
+URL = http://<localrepo_IP>/ubuntu
+Key = <The output of “cat vrouter_repo.key”>
+Distribution = bionic
+Component = main
 ```
-
-**Add the repository to MAAS (MAAS GUI -> Settings -> Package repositories)
-
 
 # Step 5 - Deploy
 
 ## Download charms:
 ```
+## On the MAAS node.
+cp -R /root/Netronome_R5.1.0_build_1_Juju/charm-agilio-vrouter5 /root/
+mkdir charms; cd charms
 git clone https://github.com/Juniper/contrail-charms -b R5
+cd contrail-charms/
+
 ```
 
 ## Grab example bundle here
 
 [Example bundle - Agilio/Kernel/DPDK](https://github.com/netronome-support/Agilio-vRouter5/blob/master/agilio-vrt5-docker-bundle-5.1.0.yaml)
 
-Add your contrail registry credentials to _&docker-user_ and _&docker-password_ in the bundle
+In the example bundle script, modify the following sections:
+- Add your contrail registry credentials to _&docker-user_ and _&docker-password_ in the bundle.
+- Machine tags.
+- vhost-gateway: "10.1.2.1"
+- physical-interface: "nfp_p0"
+- control-network: "10.1.2.0/24"
 
 ## Deploy
 ```
-juju deploy agilio-vrt5-docker-bundle-5.1.0
+juju deploy agilio-vrt5-docker-bundle-5.1.0 --debug
 ```
 
 NOTE: Contrail requires NTPq, and vanilla Bionic uses Chrony, hence during deployment run the following:
@@ -192,10 +365,15 @@ Follow deployment status
 juju status
 ```
 
+To accelerate the compute nodes
+```
+juju add-relation agilio-vrouter5:juju-info nova-compute:juju-info
+```
+
 ## Operational details
 ### Default horizon creds
 * Domain: admin_domain
-* Admin: Admin
+* Admin: admin
 * Password: password (configured in the bundle)
 
 #############################################################
