@@ -105,6 +105,8 @@ cat ~/.ssh/id_rsa.pub
 The subnet of the bridge created on the MAAS node will reflect in the MAAS webUI under the “subnets” tab.
 On the newly created subnet of the bridge (10.1.1.0/24), click on “untagged” and enable DHCP (take action drop down) and define an appropriate subnet range. An adequate range is [10.1.1.10 , 10.1.1.200].
 
+Furthermore, give the underlay and management subnets a DNS of 8.8.8.8.
+
 Next, under the subnets tab on the top panel of the webUI, add a fabric with an appropriate name (eg. fabric-contrail). Then add a subnet with a corresponding name (eg. contrail_subnet), CIDR 10.1.2.0/24, gateway 10.1.2.1, DNS 8.8.8.8.
 
 
