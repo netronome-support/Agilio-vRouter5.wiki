@@ -266,6 +266,9 @@ juju add-credential mymaas
 ## Use credentials: user=admin and password=$Pword
 
 ## Then bootstrap the juju VM:
+juju bootstrap --debug --no-gui --bootstrap-series=<Ubuntu_series> <maas_cloud> <juju_controller> --to <juju_VM>
+
+For example.
 juju bootstrap --debug --no-gui --bootstrap-series=bionic mymaas myjujucontroller --to jujubootstrap.maas
 ```
 
