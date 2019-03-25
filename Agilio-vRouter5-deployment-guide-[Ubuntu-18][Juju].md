@@ -213,7 +213,7 @@ After enlisting each VM, be sure to give each VM the correct name in MAAS.
 For each VM, go to the configuration tab and define the following power configuration parameters:
 - power type = virsh (virtual systems)
 - virsh address = qemu+ssh://root@10.1.1.1/system
-- no virsh password
+- no virsh password (if correct certification used.) or root password.
 - virsh VM ID = name given to VM when created (eg. localrepo)
 - save
 
