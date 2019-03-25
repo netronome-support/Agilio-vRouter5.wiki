@@ -158,7 +158,7 @@ sudo -u maas -i ssh-copy-id root@10.1.1.1
 
 ## As the maas user, test virsh commands against libvirt at 10.1.1.1:
 sudo -u maas virsh -c qemu+ssh://root@10.1.1.1/system list --all
-apt-get -y install openvswitch-switch openvswitch-common libvirt-bin libguestfs-tools virtinst net-tools virt-manager
+apt-get -y install libvirt-bin libguestfs-tools virtinst net-tools virt-manager
 
 ## Create the juju bootstrap VM
 vcpus=4
