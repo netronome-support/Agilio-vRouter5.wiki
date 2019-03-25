@@ -208,6 +208,15 @@ virt-install --name neutron \
   --noautoconsole \
   --console pty,target_type=virtio
 ```
+After enlisting each VM, be sure to give each VM the correct name in MAAS.
+
+For each VM, go to the configuration tab and define the following power configuration parameters:
+- power type = virsh (virtual systems)
+- virsh address = qemu+ssh://root@10.1.1.1/system
+- no virsh password
+- virsh VM ID = name given to VM when created (eg. localrepo)
+- save
+
 Commission these VMs and give the neutron API VM a tag of "neutron", which will be used in the juju deploy bundle. Furthermore, deploy the local repository VM.
 
 ## Bootstrap the Juju controller
