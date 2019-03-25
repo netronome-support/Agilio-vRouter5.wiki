@@ -133,9 +133,6 @@ The following kernel command line options are required by agilio-vrouter, The hu
 ```
 # create tag
 maas <profile_name> tags create name='<tag_name>' comment='<a_comment>' kernel_opts='intel_iommu=on iommu=pt default_hugepagesz=2M hugepagesz=2M hugepages=<nr_hugepages>'
-
-# As an example:
-maas admin tag update '<compute_node_1_tag>' kernel_opts='intel_iommu=on iommu=pt default_hugepagesz=2M hugepagesz=2M hugepages=8196'
 ```
 
 Navigate to the "Agilio" nodes on the MAAS GUI and assign the created tag
