@@ -103,11 +103,17 @@ cat ~/.ssh/id_rsa.pub
 ```
 
 The subnet of the bridge created on the MAAS node will reflect in the MAAS webUI under the “subnets” tab.
-On the newly created subnet of the bridge (10.1.1.0/24), click on “untagged” and enable DHCP (take action drop down) and define an appropriate subnet range. An adequate range is [10.1.1.10 , 10.1.1.200].
+On the newly created subnet of the bridge (10.1.1.0/24); i.e. the management network:
+- Click on “untagged” and enable DHCP (take action drop down).
+- Define an appropriate subnet range. An adequate range is [10.1.1.10 , 10.1.1.200].
+- Give the subnet a DNS of 8.8.8.8
 
-Furthermore, give the underlay and management subnets a DNS of 8.8.8.8.
-
-Next, under the subnets tab on the top panel of the webUI, add a fabric with an appropriate name (eg. fabric-contrail). Then add a subnet with a corresponding name (eg. contrail_subnet), CIDR 10.1.2.0/24, gateway 10.1.2.1, DNS 8.8.8.8.
+Next, create an underlay network in MAAS.
+- Under the subnets tab on the top panel of the webUI, add a fabric with an appropriate name (eg. fabric-contrail).
+- Add a subnet with a corresponding name (eg. contrail_subnet).
+- CIDR 10.1.2.0/24
+- gateway 10.1.2.1
+- DNS 8.8.8.8
 
 
 ## Enlist the rest of the machines to MAAS
@@ -120,12 +126,17 @@ done
 ```
 
 After PXE booting the physical nodes, new nodes will appear in the MAAS webUI. Edit the names of these nodes to reflect the cluster nodes (confirm using the corresponding populated power configuration in MAAS).
-Ensure that Ubuntu 18 is used for commissioning and deployment.
 
-Upload to MAAS the commissioning script (00-maas-01-dagilio) found in /root/Netronome_R5.1.0_build_1_Juju/maas-commissioning-script
 
-Commission the nodes on MAAS: “take action” drop down and select “commission”.
+### Configure general MAAS settings
+Under MAAS settings:
+- Ensure that Ubuntu 18 is used for commissioning and deployment.
+- Upload to MAAS the commissioning script (00-maas-01-dagilio) found in /root/Netronome_R5.1.0_build_1_Juju/maas-commissioning-script
+
+Subsequently, commission the physical nodes in MAAS: “take action” drop down and select “commission”.
+```
 After commissioning the nodes, give the nfp_p0 ports on the control and compute nodes an IP on the underlay network.
+```
 
 ### Create tags
 The following kernel command line options are required by agilio-vrouter, The hugepages for the virtio-forwarder and iommu enablement for the SR-IOV passthrough. This should be done in MAAS by adding a tag with the required kernel options using the following commands:
@@ -133,10 +144,10 @@ The following kernel command line options are required by agilio-vrouter, The hu
 ```
 # create tag
 maas <profile_name> tags create name='<tag_name>' comment='<a_comment>' kernel_opts='intel_iommu=on iommu=pt default_hugepagesz=2M hugepagesz=2M hugepages=<nr_hugepages>'
+
+## Navigate to the "Agilio" nodes on the MAAS GUI and assign the created tag (Done in MAAS webUI -> Machine configuration)
+
 ```
-
-Navigate to the "Agilio" nodes on the MAAS GUI and assign the created tag
-
 
 # Step 3 - Configure Juju
 
