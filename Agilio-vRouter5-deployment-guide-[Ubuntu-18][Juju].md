@@ -289,12 +289,21 @@ cd /root/Netronome_R5.1.0_build_1_Juju/package_builder/bionic-queens-nova-agilio
 ./00_build_dev_env_img.sh
 ./01_build_packages.sh
 
-## This action returns a tarball that contains the patched agilio debs
+## This action returns a tarball and a folder "agilio_debs/" that contains the patched agilio debs.
 tar -xf agilio_patched_debs.tar
+
+Or, simply copy the .deb contents of agilio_debs/
 
 ## Copy all relevant debs to /var/www/html/
 cd /var/www/html/
+
+Option 1:
 cp /root/Netronome_R5.1.0_build_1_Juju/package_builder/bionic-queens-nova-agilio-builder/agilio_patched_debs/*.deb .
+
+Option 2:
+cp /root/Netronome_R5.1.0_build_1_Juju/package_builder/bionic-queens-nova-agilio-builder/agilio_debs/*.deb .
+
+Next, copy the dependencies to the repo.
 cp /root/Netronome_R5.1.0_build_1_Juju/dependencies/*.deb .
 
 ## Make repository configuration directory.
