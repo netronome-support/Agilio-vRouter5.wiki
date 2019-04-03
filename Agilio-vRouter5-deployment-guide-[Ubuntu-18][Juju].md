@@ -291,7 +291,6 @@ Copy Netrononome and patched Openstack packages to /var/www/html
 apt install -y gnupg dpkg-sig rng-tools reprepro apache2
 gpg --gen-key
 gpg --armor --output vrouter_repo.key --export
-apt-get -y install apache2
 
 ## In /root/ build the patched packages.
 wget http://pahome.netronome.com/releases-intern/vrouter/builds/Netronome_R5.1.0_build_1_Juju.tgz
