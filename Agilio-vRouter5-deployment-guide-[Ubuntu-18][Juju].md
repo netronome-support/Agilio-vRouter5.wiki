@@ -183,7 +183,7 @@ virt-install --name jujubootstrap \
   --boot network \
   --virt-type kvm \
   --import \
-  --os-variant ubuntu18.04 \
+  --os-type Linux \
   --graphics vnc \
   --serial pty \
   --noautoconsole \
