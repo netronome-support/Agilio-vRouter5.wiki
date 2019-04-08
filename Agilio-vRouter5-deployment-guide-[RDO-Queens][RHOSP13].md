@@ -125,9 +125,9 @@ are provided as Virtual Machines hosted on KVM hosts
 - ge3
 -- tenant network is untagged and can be trunk
 
-# Setup build environment
-https://github.com/Juniper/contrail-dev-env/blob/R5.0/README.md
-https://github.com/netronome-support/Agilio-vRouter5/wiki/Prepare-DEV-environment
+# Setup build environment and patch sources
+* https://github.com/Juniper/contrail-dev-env/blob/R5.0/README.md
+* https://github.com/netronome-support/Agilio-vRouter5/wiki/Build-patched-containers
 
 
 ## Control plane KVM host preparation (KVM 1-3)
