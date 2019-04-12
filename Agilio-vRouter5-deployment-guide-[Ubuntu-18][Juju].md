@@ -395,7 +395,7 @@ Follow deployment status
 juju status
 ```
 
-To accelerate the compute nodes
+To accelerate the compute nodes (NB. This step is only required to accelerate a Vanilla compute)
 ```
 juju add-relation agilio-vrouter5:juju-info nova-compute:juju-info
 ```
