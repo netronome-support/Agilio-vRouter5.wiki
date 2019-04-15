@@ -1,7 +1,7 @@
 ### Example configuration files can be found [here](https://github.com/netronome-support/Agilio-vRouter5/tree/master/vrouter5_rdo_example_files)
 
 # Setup build environment and patch sources
-Note: Releases 5.0(master from 25th of Jan) do not require containers to be patched**
+Note: Releases from 5.0(master from 25th of Jan) and later do not require containers to be patched**
 
 * https://github.com/Juniper/contrail-dev-env/blob/R5.0/README.md
 * https://github.com/netronome-support/Agilio-vRouter5/wiki/Build-patched-containers
