@@ -1,5 +1,10 @@
 ### Example configuration files can be found [here](https://github.com/netronome-support/Agilio-vRouter5/tree/master/vrouter5_rdo_example_files)
 
+# Setup build environment and patch sources
+Note: Releases 5.0(master from 25th of Jan) do not require containers to be patched**
+
+* https://github.com/Juniper/contrail-dev-env/blob/R5.0/README.md
+* https://github.com/netronome-support/Agilio-vRouter5/wiki/Build-patched-containers
 
 # Introduction
 Currently the following combinations of Operating System/OpenStack/Deployer/Contrail are supported:
@@ -124,11 +129,6 @@ are provided as Virtual Machines hosted on KVM hosts
 -- all other networks (vlan710,20,30,40,50) are configured as trunks
 - ge3
 -- tenant network is untagged and can be trunk
-
-# Setup build environment and patch sources
-* https://github.com/Juniper/contrail-dev-env/blob/R5.0/README.md
-* https://github.com/netronome-support/Agilio-vRouter5/wiki/Build-patched-containers
-
 
 ## Control plane KVM host preparation (KVM 1-3)
 ### on all KVM hosts
