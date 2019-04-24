@@ -78,7 +78,8 @@ sudo netplan generate
 sudo netplan apply
 ```
 
-## Run the following script to enable forwarding over br0:
+Run the following script to enable forwarding over br0:
+```
 #!/bin/bash
 
 /sbin/iptables -t nat -A POSTROUTING -o <MGMT_interface> -j MASQUERADE
