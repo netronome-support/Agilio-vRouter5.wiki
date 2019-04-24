@@ -87,7 +87,7 @@ Run the following script to enable forwarding over br0:
 #!/bin/bash
 
 /sbin/iptables -t nat -A POSTROUTING -o <MGMT_interface> -j MASQUERADE
-/sbin/iptables -A FORWARD -i <LAN_eth_port> -o br0 -m state --state RELATED,ESTABLISHED -j ACCEPT
+/sbin/iptables -A FORWARD -i <MGMT_interface> -o br0 -m state --state RELATED,ESTABLISHED -j ACCEPT
 /sbin/iptables -A FORWARD -i br0 -o <MGMT_interface> -j ACCEPT
 sudo sysctl -w net.ipv4.ip_forward=1
 ```
@@ -128,7 +128,7 @@ Under MAAS settings:
 
 Subsequently, commission the physical nodes in MAAS: “take action” drop down and select “commission”.
 ```
-After commissioning the nodes, give the nfp_p0 ports on the control and compute nodes an IP on the underlay network.
+After commissioning the nodes, give the MGMT & UNDERLAY ports on the control and compute nodes IP addresses on the mgmt and underlay network respectively.
 ```
 
 
@@ -142,7 +142,7 @@ This should be done in MAAS by adding a tag with the required kernel options usi
 ```
 # Log into MAAS
 maas-region apikey --username=admin > maas.admin.key
-maas login admin http://localhost:5240/MAAS/api/2.0 - < maas.admin.key
+maas login <profile_name> http://localhost:5240/MAAS/api/2.0 - < maas.admin.key
 
 # Create tag
 maas <profile_name> tags create name='<tag_name>' comment='<a_comment>' kernel_opts='intel_iommu=on iommu=pt default_hugepagesz=2M hugepagesz=2M hugepages=<nr_hugepages>'
@@ -157,9 +157,10 @@ The next step is to assign the above created tags to the accelerated-computes. N
 ```
 vcpus=4
 vram=4096
-diskS=20
+dsize=20
+
 virt-install --name jujubootstrap \
-  --disk size=${diskS},path=/var/lib/libvirt/images/jujubootstrap.qcow2 \
+  --disk size=${dsize},path=/var/lib/libvirt/images/jujubootstrap.qcow2 \
   --vcpus=${vcpus} \
   --ram=${vram} \
   --network bridge=br0,model=virtio \
@@ -175,7 +176,7 @@ virt-install --name jujubootstrap \
 ## Create the neutron API VM
 ```
 virt-install --name neutron \
-  --disk size=${diskS},path=/var/lib/libvirt/images/neutron.qcow2 \
+  --disk size=${dsize},path=/var/lib/libvirt/images/neutron.qcow2 \
   --vcpus=${vcpus} \
   --ram=${vram} \
   --network bridge=br0,model=virtio \
@@ -198,7 +199,7 @@ For each VM, go to the configuration tab and define the following power configur
 - virsh VM ID = name given to VM when created (eg. localrepo)
 - save
 
-Commission these VMs and tag them accordingly: give the neutron API VM a tag of "neutron" and the Juju controller VM a tag of "juju".
+Commission these VMs and tag them accordingly in the MAAS gui: give the neutron API VM a tag of "neutron" and the Juju controller VM a tag of "juju".
 
 # Step 4 - Configure Juju
 
