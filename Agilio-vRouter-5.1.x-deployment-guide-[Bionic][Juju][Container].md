@@ -219,25 +219,20 @@ maas login admin http://localhost:5240/MAAS/api/2.0 - < maas.admin.key
 
 # Step 5 - Setup repo with patched openstack-nova packages:
 
+## Use package builder build nova packages 
 ```
-apt install -y gnupg dpkg-sig rng-tools reprepro apache2
-gpg --gen-key
-gpg --armor --output vrouter_repo.key --export
-
-## Patch and build nova packages using the builder:
-
-
 cd package-builder/bionic-queens-nova-agilio-builder/
 ./00_build_dev_env_img.sh
 ./01_build_packages.sh
 
-## This action returns a tarball and a folder "agilio_debs/" that contains the patched agilio debs.
-tar -xf agilio_patched_debs.tar
+## This action returns a tarball and a folder "agilio_debs/" that contains the patched agilio debs. Copy the aforementioned debs to /var/www/html/
+```
 
-Or, simply copy the .deb contents of agilio_debs/
-
-## Copy all relevant debs to /var/www/html/
-cd /var/www/html/
+## Setup repo to host packages
+```
+apt install -y gnupg dpkg-sig rng-tools reprepro apache2
+gpg --gen-key
+gpg --armor --output vrouter_repo.key --export #remember the location of this key for future steps
 
 ## Make repository configuration directory.
 cd /var/www/html/
@@ -266,15 +261,14 @@ touch override.bionic
  
 cd /var/www/html/ubuntu
 reprepro --ask-passphrase -Vb . includedeb bionic /var/www/html/*.deb
+```
 
-## The local repository key must be added to MAAS.
-cd /root/
-cat vrouter_repo.key
+## Add the repo to MAAS
 
-## Add this key and repo VM URL to MAAS (MAAS GUI -> Settings -> Package repositories)
-## Select "Add repository"
-Name = Contrail
-URL = http://<localrepo_IP>/ubuntu
+Navigate to MAAS GUI -> Settings -> Package repositories
+1. Select "Add repository" and complete the form:
+Name = vrouter_repo
+URL = http://<MGMT_IP>/ubuntu
 Key = <The output of “cat vrouter_repo.key”>
 Distribution = bionic
 Component = main
