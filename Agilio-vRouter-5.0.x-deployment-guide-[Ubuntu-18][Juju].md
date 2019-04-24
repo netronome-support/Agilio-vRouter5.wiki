@@ -32,8 +32,8 @@ Firstly, deploy ubuntu 18 on the machine (Hereon referred to as the MAAS node).
 apt-get install ipmitool
 apt -y install maas 
 snap install juju --classic
-wget http://pahome.netronome.com/releases-intern/vrouter/builds/Netronome_R5.1.0_build_1_Juju.tgz
-tar -xf Netronome_R5.1.0_build_1_Juju.tgz
+# Get the latest Netronome R5.1.0 build from our support site.
+# Untar the Netronome R5.1.0 tarball
 
 dpkg-reconfigure maas-region-controller
 ssh-keygen
