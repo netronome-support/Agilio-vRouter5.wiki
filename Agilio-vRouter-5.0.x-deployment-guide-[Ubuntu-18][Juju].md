@@ -56,9 +56,9 @@ network:
  version: 2
  renderer: networkd
  ethernets:
-   <LAN_interface>:
-     addresses: [<LAN_IP>/<subnet>]
-     gateway4: <LAN_gateway>
+   <orchestrator_LAN_interface>:
+     addresses: [<orchestrator_LAN_IP>/<orchestrator_LAN_subnet>]
+     gateway4: <orchestrator_LAN_gateway>
      nameservers:
        search: [netronome.com, za.netronome.com, vrt.netronome.com, pa.netronome.com]
        addresses: [192.168.3.3, 8.8.8.8]
@@ -86,7 +86,7 @@ sudo netplan apply
 
 Log into the MAAS webUI using (credentials: admin/netronome):
 ```
-http://<MAAS_node_IP>:5240/MAAS/#/dashboard
+http://<orchestrator_LAN_IP>:5240/MAAS/#/dashboard
 ```
 
 Get the ssh key to be used by MAAS and upload to the MAAS webUI under the “admin” tab (top right of MAAS webUI) -> ssh keys
@@ -262,7 +262,7 @@ Cloud Types
 ```
 ```
 juju add-cloud mymaas 
-## select maas and enter the maas API url; eg. http://<LAN_IP_of_MAAS_node>:5240/MAAS/api/2.0
+## select maas and enter the maas API url; eg. http://<orchestrator_LAN_IP>:5240/MAAS/api/2.0
 
 Pword=`$(cat maas.admin.key)`
 juju add-credential mymaas 
@@ -285,8 +285,9 @@ gpg --gen-key
 gpg --armor --output vrouter_repo.key --export
 
 ## In /root/ build the patched packages.
-wget http://pahome.netronome.com/releases-intern/vrouter/builds/Netronome_R5.1.0_build_1_Juju.tgz
-tar -xzf Netronome_R5.1.0_build_1_Juju.tgz
+# Get the latest Netronome R5 vrouter build from our support site.
+# Untar the Netronome R5 build
+
 cd /root/Netronome_R5.1.0_build_1_Juju/package_builder/bionic-queens-nova-agilio-builder/
 ./00_build_dev_env_img.sh
 ./01_build_packages.sh
