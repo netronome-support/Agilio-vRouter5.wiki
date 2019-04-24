@@ -216,7 +216,7 @@ maas login admin http://localhost:5240/MAAS/api/2.0 - < maas.admin.key
 - juju bootstrap --debug --no-gui --bootstrap-constraints tags=juju mymaas myjujucontroller
 
 
-# Step 4 - Setup repo with patched openstack-nova packages:
+# Step 5 - Setup repo with patched openstack-nova packages:
 
 ```
 apt install -y gnupg dpkg-sig rng-tools reprepro apache2
@@ -277,4 +277,20 @@ URL = http://<localrepo_IP>/ubuntu
 Key = <The output of “cat vrouter_repo.key”>
 Distribution = bionic
 Component = main
+```
+
+# Step 6 - Deploy
+
+Extract the Netronome juju bundle and navigate to the agilio-vrt5-juju-bundle directory
+
+1. Clone the contrail charms repo
+```
+./pull-contrail-charms.sh
+```
+
+2. Modify the juju bundle **agilio-vrt-5.1.0-0.0_bundle.yaml** as required  
+
+3. Deploy 
+```
+./deploy
 ```
