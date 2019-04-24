@@ -3,7 +3,11 @@
 This guide details the procedure to deploy Contrail 5.1.0 on Bionic using Juju and containers.
 
 ## Requirements 
+### Software
+* Netronome's agilio-vrt5-juju bundle 
+* Juniper hub credentials for registry access
 
+### Hardware
 In this example 4 baremetal machines were used:
 * 1x Orchestrator/JH(Jump Host)
 * 1x Controller (with at least 64 GB RAM)
