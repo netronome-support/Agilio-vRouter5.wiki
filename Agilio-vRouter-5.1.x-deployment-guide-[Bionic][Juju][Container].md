@@ -150,6 +150,7 @@ The next step is to assign the above created tags to the accelerated-computes. N
 # Step 3 - Create Virtual Machines for the Juju controller and Neutron-API
 
 ## Create the juju bootstrap VM
+```
 vcpus=4
 vram=4096
 diskS=20
@@ -166,8 +167,9 @@ virt-install --name jujubootstrap \
   --serial pty \
   --noautoconsole \
   --console pty,target_type=virtio
-
+```
 ## Create the neutron API VM
+```
 virt-install --name neutron \
   --disk size=${diskS},path=/var/lib/libvirt/images/neutron.qcow2 \
   --vcpus=${vcpus} \
@@ -192,51 +194,83 @@ For each VM, go to the configuration tab and define the following power configur
 - virsh VM ID = name given to VM when created (eg. localrepo)
 - save
 
-Commission these VMs and give the neutron API VM a tag of "neutron", which will be used in the juju deploy bundle. Furthermore, deploy the local repository VM.
+Commission these VMs and tag them accordingly: give the neutron API VM a tag of "neutron" and the Juju controller VM a tag of "juju".
 
 # Step 4 - Configure Juju
 
-## Bootstrap the Juju controller
+Execute the following on the JH server:
+1. Generate MAAS key:
 ```
+maas-region apikey --username=admin > maas.admin.key
+maas login admin http://localhost:5240/MAAS/api/2.0 - < maas.admin.key
+```
+2. Add a maas cloud for juju:
+- juju add-cloud mymaas (select maas and enter the maas API url e.g. http://172.26.1.143:5240/MAAS/)
+- juju add-credential mymaas (admin and maas.admin.key generated in step 1)
 
-You can see possible clouds that you can use with `juju clouds` command.
-```
-$ juju clouds
-Cloud        Regions  Default          Type        Description
-aws               15  us-east-1        ec2         Amazon Web Services
-aws-china          1  cn-north-1       ec2         Amazon China
-aws-gov            1  us-gov-west-1    ec2         Amazon (USA Government)
-azure             26  centralus        azure       Microsoft Azure
-azure-china        2  chinaeast        azure       Microsoft Azure China
-cloudsigma         5  hnl              cloudsigma  CloudSigma Cloud
-google            13  us-east1         gce         Google Cloud Platform
-joyent             6  eu-ams-1         joyent      Joyent Cloud
-oracle             5  uscom-central-1  oracle      Oracle Cloud
-rackspace          6  dfw              rackspace   Rackspace Cloud
-localhost          1  localhost        lxd         LXD Container Hypervisor
-```
+3. Bootstrap the juju controller:
+- juju bootstrap --debug --no-gui --bootstrap-constraints tags=juju mymaas myjujucontroller
 
-You can add private or custom clouds for the following provider types:
-```
-$ juju add-cloud
-Cloud Types
-  *maas
-  manual
-  openstack
-  oracle
-  vsphere
-```
-```
-juju add-cloud mymaas 
-## select maas and enter the maas API url; eg. http://<LAN_IP_of_MAAS_node>:5240/MAAS/api/2.0
 
-Pword=`$(cat maas.admin.key)`
-juju add-credential mymaas 
-## Use credentials: user=admin and password=$Pword
+# Step 4 - Setup repo with patched openstack-nova packages:
 
-## Then bootstrap the juju VM:
-juju bootstrap --debug --no-gui --bootstrap-series=<Ubuntu_series> <maas_cloud> <juju_controller> --to <juju_VM>
+```
+apt install -y gnupg dpkg-sig rng-tools reprepro apache2
+gpg --gen-key
+gpg --armor --output vrouter_repo.key --export
 
-For example.
-juju bootstrap --debug --no-gui --bootstrap-series=bionic mymaas myjujucontroller --to jujubootstrap.maas
+## Patch and build nova packages using the builder:
+
+
+cd package-builder/bionic-queens-nova-agilio-builder/
+./00_build_dev_env_img.sh
+./01_build_packages.sh
+
+## This action returns a tarball and a folder "agilio_debs/" that contains the patched agilio debs.
+tar -xf agilio_patched_debs.tar
+
+Or, simply copy the .deb contents of agilio_debs/
+
+## Copy all relevant debs to /var/www/html/
+cd /var/www/html/
+
+## Make repository configuration directory.
+cd /var/www/html/
+mkdir -p ubuntu/conf
+cd ubuntu/conf
+ 
+cat <<EOF > distributions
+Origin: contrail.juniper.net
+Label: contrail.juniper.net
+Codename: bionic
+Architectures: amd64 source
+Components: main
+Description: Contrail 5 Repository
+SignWith: yes
+DebOverride: override.bionic
+DscOverride: override.bionic
+EOF
+ 
+cat <<EOF > options
+verbose
+ask-passphrase
+basedir /var/www/html/ubuntu
+EOF
+ 
+touch override.bionic
+ 
+cd /var/www/html/ubuntu
+reprepro --ask-passphrase -Vb . includedeb bionic /var/www/html/*.deb
+
+## The local repository key must be added to MAAS.
+cd /root/
+cat vrouter_repo.key
+
+## Add this key and repo VM URL to MAAS (MAAS GUI -> Settings -> Package repositories)
+## Select "Add repository"
+Name = Contrail
+URL = http://<localrepo_IP>/ubuntu
+Key = <The output of “cat vrouter_repo.key”>
+Distribution = bionic
+Component = main
 ```
