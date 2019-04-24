@@ -17,7 +17,7 @@ In the wiring diagram below you'll see that there are 4 machines connected via 2
 * MGMT - VID u106 
 * UNDERLAY - VID u2001
 
-Note: A 3rd network is used for outside access to the JH
+Note: A 3rd network is used for external access to the JH
 
 ![](https://github.com/netronome-support/Agilio-vRouter5/blob/master/agilio-vrouter-5.1.0_example_wiring.png)
 
@@ -57,9 +57,9 @@ network:
  version: 2
  renderer: networkd
  ethernets:
-   <OUTSIDE_interface>:
-     addresses: [<OUTSIDE_IP>/<subnet>]
-     gateway4: <OUTSIDE_gateway>
+   <EXTERNAL_interface>:
+     addresses: [<EXTERNAL_IP>/<subnet>]
+     gateway4: <EXTERNAL_gateway>
      nameservers:
        search: [netronome.com, za.netronome.com, vrt.netronome.com, pa.netronome.com]
        addresses: [192.168.3.3, 8.8.8.8]
