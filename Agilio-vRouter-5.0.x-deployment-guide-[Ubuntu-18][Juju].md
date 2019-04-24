@@ -19,6 +19,14 @@ In the wiring diagram below you'll see that there are 4 machines connected via 2
 ![](https://github.com/netronome-support/Agilio-vRouter5/blob/master/cpt%20vrouter5%20UBUNTU%20debugging%20.png)
 
 
+This document references the following information found in the figure above:
+<orchestrator_LAN_interface> : eno1 on orchestrator node
+<orchestrator_LAN_IP> : IP of eno1 on orchestrator node (eg. 172.26.1.150)
+<orchestrator_LAN_subnet> : subnet (CIDR) of netronome_net (eg. /24)
+<orchestrator_LAN_gateway> : gateway IP of netronome_net (eg. 172.26.1.1)
+<Private_MAAS_management_interface> : Management interface on orchestrator (eg. eno2)
+<profile_name> : profile name of maas instance (eg. admin)
+
 # Step 1 - Prepare Infrastructure
 
 Wire the machines and configure the network devices as indicated in the wiring diagram above
