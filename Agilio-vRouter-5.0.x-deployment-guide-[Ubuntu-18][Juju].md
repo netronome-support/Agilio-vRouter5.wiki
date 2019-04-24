@@ -47,14 +47,6 @@ maas-region apikey --username=admin > maas.admin.key
 maas login admin http://localhost:5240/MAAS/api/2.0 - < maas.admin.key
 ```
 
-Modify the contents of the GRUB file (In /etc/default/grub update the GRUB_CMDLINE_LINUX_DEFAULT variable):
-```
-GRUB_CMDLINE_LINUX_DEFAULT="intel_iommu=on iommu=pt hugepagesz=2M hugepages=3000 default_hugepagesz=1G hugepagesz=1G hugepages=8"
-
-update-grub2
-reboot
-```
-
 Define a bridge on the MAAS node.
 Add the private management port and bridge configurations.
 Typical contents of /etc/netplan/config.yaml are shown below; modify this accordingly.
