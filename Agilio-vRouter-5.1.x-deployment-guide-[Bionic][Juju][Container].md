@@ -289,3 +289,27 @@ Extract the Netronome juju bundle and navigate to the agilio-vrt5-juju-bundle di
 ```
 ./deploy
 ```
+
+# Step 7 - Nightly build debugging
+5.1.x is currently only available as a nightly build, hence chances are good issues will be run into.
+
+One such well known issue in build 573 is hostname related, where the following workaround is applicable:
+On the controller:
+1. Append the hosts file with the mgmt and underlay IP addresses along with the machine's hostname
+```
+underlay_ip=10.0.50.20
+mgmt_ip=10.0.20.20
+ echo $underlay_ip `hostname` >> /etc/hosts
+ echo $mgmt_ip `hostname` >> /etc/hosts
+```
+2. Restart all of the containers
+```
+cd /etc/contrail
+for dir in `echo config_api redis analytics_database analytics config_database control webui`
+do 
+cd $dir
+docker-compose down
+docker-compose up -d
+cd ..
+done
+```
