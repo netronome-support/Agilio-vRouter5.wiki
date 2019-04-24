@@ -219,9 +219,10 @@ maas login admin http://localhost:5240/MAAS/api/2.0 - < maas.admin.key
 
 # Step 5 - Setup repo with patched openstack-nova packages:
 
-## Use package builder build nova packages 
+## Use package builder build nova packages
+NOTE: the package builder is shipped in the agilio-vrt5-juju bundle 
 ```
-cd package-builder/bionic-queens-nova-agilio-builder/
+cd agilio-vrt5-juju-bundle/bionic-queens-nova-agilio-builder/
 ./00_build_dev_env_img.sh
 ./01_build_packages.sh
 
@@ -276,7 +277,7 @@ Component = main
 
 # Step 6 - Deploy
 
-Extract the Netronome juju bundle and navigate to the agilio-vrt5-juju-bundle directory
+Extract the supplied agilio-vrouter-juju archive and navigate to the agilio-vrt5-juju-bundle directory
 
 1. Clone the contrail charms repo
 ```
