@@ -19,7 +19,7 @@ In the wiring diagram below you'll see that there are 4 machines connected via 2
 
 Note: A 3rd network is used for outside access to the JH
 
-![](https://github.com/netronome-support/Agilio-vRouter5/blob/master/cpt%20vrouter5%20UBUNTU%20debugging%20.png)
+![](https://github.com/netronome-support/Agilio-vRouter5/blob/master/agilio-vrouter-5.1.0_example_wiring.png)
 
 # Step 1 - Prepare Infrastructure
 
